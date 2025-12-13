@@ -62,7 +62,7 @@ export default function DrawLandingPage() {
 
         if (!snap.empty) {
             // Already registered, go to detail
-            router.push(`/davet/${drawCode}/${snap.docs[0].id}`);
+            router.push(`/cekilislerim/${draw.id}`);
         }
         // If not registered, we stay on this page to show "Join" button
     };
@@ -101,7 +101,7 @@ export default function DrawLandingPage() {
                 status: 'accepted',
                 photoURL: user.photoURL || null
             });
-            router.push(`/davet/${drawCode}/${docRef.id}`);
+            router.push(`/cekilislerim/${draw.id}`);
         } catch (e) {
             alert("Katılırken hata oluştu");
             setPageLoading(false);

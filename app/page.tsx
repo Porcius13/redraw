@@ -91,7 +91,7 @@ export default function Home() {
             {/* Action Buttons */}
             <div className="w-full flex flex-col gap-3 pb-6">
               <button
-                onClick={() => { setView('auth_create'); setIsLogin(false); }}
+                onClick={() => { setView('auth_create'); setIsLogin(true); }}
                 className="group relative flex w-full cursor-pointer items-center justify-center overflow-hidden rounded-full h-14 px-6 bg-primary text-white transition-transform active:scale-[0.98]"
               >
                 <span className="material-symbols-outlined mr-2 text-[24px]">add_circle</span>

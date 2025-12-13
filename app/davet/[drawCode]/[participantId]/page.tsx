@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { collection, query, where, getDocs, doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { Draw, Participant, saveParticipantPreference } from "@/lib/db";
+import { Draw, Participant, saveParticipantPreference, getUserWishlist } from "@/lib/db";
 
 export default function GuestViewPage() {
     const params = useParams();
@@ -68,14 +68,28 @@ export default function GuestViewPage() {
                     if (receiverPartSnap.exists()) {
                         const rData = receiverPartSnap.data();
                         let prefs: string[] = [];
+
+                        // Draw specific hint
                         if (rData.preference) {
-                            prefs.push(rData.preference);
+                            prefs.push(`📝 Not: ${rData.preference}`);
                         }
+
+                        // Global Wishlist
+                        if (rData.userId) {
+                            try {
+                                const wishlist = await getUserWishlist(rData.userId);
+                                if (wishlist && wishlist.length > 0) {
+                                    wishlist.forEach(item => prefs.push(`🎁 ${item}`));
+                                }
+                            } catch (err) {
+                                console.error("Error fetching wishlist", err);
+                            }
+                        }
+
                         setReceiverPreferences(prefs);
                     }
                 }
             }
-
         } catch (e) {
             console.error(e);
             alert("Hata oluştu");
@@ -115,7 +129,7 @@ export default function GuestViewPage() {
     }
 
     return (
-        <div className="relative flex h-full min-h-screen w-full flex-col max-w-md mx-auto bg-[#f6f8f6] dark:bg-[#102216] shadow-2xl overflow-hidden font-display">
+        <div className="relative flex h-[100dvh] w-full flex-col max-w-md mx-auto bg-[#f6f8f6] dark:bg-[#102216] shadow-2xl overflow-hidden font-display">
 
             {/* Background Decor */}
             <div className="absolute inset-0 z-0 opacity-20 pointer-events-none" style={{ backgroundImage: 'radial-gradient(#ffffff 1px, transparent 1px)', backgroundSize: '24px 24px' }}></div>
@@ -128,7 +142,7 @@ export default function GuestViewPage() {
             </div>
 
             {/* Header */}
-            <div className="relative z-20 flex items-center p-4 pt-6 pb-2 justify-between bg-transparent">
+            <div className="relative z-20 flex flex-none items-center p-4 pt-6 pb-2 justify-between bg-transparent">
                 <button className="text-white/80 hover:text-white hover:bg-white/10 rounded-full p-2 transition-colors flex size-10 shrink-0 items-center justify-center" onClick={() => router.push('/')}>
                     <span className="material-symbols-outlined text-[24px]">home</span>
                 </button>
@@ -139,7 +153,7 @@ export default function GuestViewPage() {
             </div>
 
             {/* Main Content */}
-            <div className="relative z-20 flex flex-col items-center justify-center flex-1 px-6 pb-24">
+            <div className="relative z-20 flex flex-col items-center flex-1 px-6 pb-48 w-full overflow-y-auto">
                 <div className="mb-6 flex items-center justify-center bg-white/5 border border-white/10 w-24 h-24 rounded-full shadow-[0_0_30px_rgba(255,59,48,0.3)] animate-pulse-slow">
                     <span className="text-6xl filter drop-shadow-lg">🎅</span>
                 </div>
@@ -183,9 +197,9 @@ export default function GuestViewPage() {
                                     <span className="material-symbols-outlined text-[14px]">card_giftcard</span>
                                     Hediye İpuçları
                                 </p>
-                                <ul className="text-white/80 text-sm list-disc list-inside space-y-1">
+                                <ul className="text-white/80 text-sm space-y-1">
                                     {receiverPreferences.map((pref, i) => (
-                                        <li key={i}>{pref}</li>
+                                        <li key={i} className="pl-1">{pref}</li>
                                     ))}
                                 </ul>
                             </div>
@@ -224,7 +238,7 @@ export default function GuestViewPage() {
             </div>
 
             {/* Bottom Bar */}
-            <div className="absolute bottom-0 left-0 w-full z-30 p-4 bg-gradient-to-t from-[#102216] via-[#102216] to-transparent pt-12">
+            <div className="fixed bottom-24 left-0 w-full z-30 p-4 bg-gradient-to-t from-[#f6f8f6] dark:from-[#102216] via-[#f6f8f6] dark:via-[#102216] to-transparent pt-4 max-w-md mx-auto left-1/2 -translate-x-1/2">
                 <button
                     onClick={async () => {
                         if (navigator.share) {

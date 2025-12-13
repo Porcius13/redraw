@@ -11,7 +11,8 @@ import {
     serverTimestamp,
     orderBy,
     runTransaction,
-    writeBatch
+    writeBatch,
+    setDoc
 } from "firebase/firestore";
 import { db } from "./firebase";
 
@@ -38,6 +39,7 @@ export interface Draw {
     createdAt: string;
     drawCode: string;
     status: 'draft' | 'matched' | 'completed';
+    imageURL?: string;
 }
 
 export interface Participant {
@@ -109,6 +111,10 @@ export const addParticipant = async (drawId: string, name: string) => {
         name,
         joinedAt: new Date().toISOString()
     });
+};
+
+export const removeParticipant = async (drawId: string, participantId: string) => {
+    await deleteDoc(doc(db, "draws", drawId, "participants", participantId));
 };
 
 export const getParticipants = async (drawId: string) => {
@@ -204,7 +210,7 @@ export const addToWishlist = async (userId: string, item: string) => {
         });
     } else {
         // Should exist if created on signup, but safeguard
-        await updateDoc(userRef, { wishlist: [item] });
+        await setDoc(userRef, { wishlist: [item] }, { merge: true });
     }
 };
 

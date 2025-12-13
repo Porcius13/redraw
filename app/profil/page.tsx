@@ -310,20 +310,7 @@ export default function ProfilePage() {
             </div>
 
             {/* Navigation Bar */}
-            <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#1A1A1A] dark:bg-[#1A1A1A] border border-white/10 shadow-2xl rounded-full px-6 py-3 flex items-center gap-8 backdrop-blur-xl z-50">
-                <button className="flex flex-col items-center justify-center gap-1 text-gray-500 hover:text-white transition-colors" onClick={() => router.push("/cekilislerim")}>
-                    <span className="material-symbols-outlined">home</span>
-                    <span className="text-[10px] font-medium">Ana Sayfa</span>
-                </button>
-                <button className="flex flex-col items-center justify-center gap-1 text-primary">
-                    <span className="material-symbols-outlined filled">person</span>
-                    <span className="text-[10px] font-medium">Profil</span>
-                </button>
-                <button className="flex flex-col items-center justify-center gap-1 text-gray-500 hover:text-white transition-colors" onClick={() => router.push("/ayarlar")}>
-                    <span className="material-symbols-outlined">settings</span>
-                    <span className="text-[10px] font-medium">Ayarlar</span>
-                </button>
-            </nav>
+
         </div>
     );
 }

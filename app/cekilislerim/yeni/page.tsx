@@ -32,7 +32,28 @@ export default function CreateDrawPage() {
 
         setLoading(true);
         try {
-            const drawId = await createDraw(user.uid, formData);
+            const drawData = { ...formData };
+            const drawId = await createDraw(user.uid, drawData);
+
+            // Auto-join the creator
+            try {
+                // Dynamic import to ensure Firebase is loaded (or use standard if imports are top-level)
+                const { db } = await import("@/lib/firebase");
+                const { collection, addDoc } = await import("firebase/firestore");
+
+                await addDoc(collection(db, "draws", drawId, "participants"), {
+                    name: user.displayName || user.email?.split('@')[0] || "İsimsiz",
+                    email: user.email,
+                    userId: user.uid,
+                    joinedAt: new Date().toISOString(),
+                    status: 'accepted', // Auto-accept creator
+                    photoURL: user.photoURL || null
+                });
+            } catch (err) {
+                console.error("Creator auto-join failed", err);
+                // Non-blocking error, user can join later manually if needed, but ideally shouldn't fail
+            }
+
             router.push(`/cekilislerim/${drawId}`);
         } catch (error) {
             console.error(error);

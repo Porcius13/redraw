@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google"; // Import font
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
+import { BottomNav } from "@/components/BottomNav";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -26,9 +27,10 @@ export default function RootLayout({
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block" />
         <meta name="theme-color" content="#13EC5B" />
       </head>
-      <body className="font-sans antialiased">
+      <body className="font-sans antialiased bg-background-light dark:bg-background-dark text-slate-900 dark:text-white pb-32">
         <AuthProvider>
           {children}
+          <BottomNav />
         </AuthProvider>
       </body>
     </html>
